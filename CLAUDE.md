@@ -71,7 +71,7 @@ config/           Security, WebSocket, Redis, Querydsl, AWS, CORS(WebConfig), Sc
 
 - 프로필: `SPRING_PROFILES_ACTIVE` (기본 `local`). 파일: `application.yml`, `application-local.yml`, `application-dev.yml`
 - 필요한 외부 서비스: MySQL(또는 MariaDB), Redis(6379), MongoDB(27017)
-- 환경변수 목록과 설명은 `.env.example` 참고 (dev 프로필 DB: `DANJITALK_DATABASE_HOST/PORT/NAME/USERNAME/PASSWORD`). 주요 환경변수: `GOOGLE_CLIENT_ID/SECRET`, `NAVER_CLIENT_ID/SECRET`, `KAKAO_CLIENT_ID`, `REDIRECT_URI`, `MAIL_USERNAME/PASSWORD`, `REDIS_HOST/PASSWORD`, `MONGODB_HOST`, `AWS_REGION/ACCESS_KEY/SECRET_ACCESS_KEY/BUCKET_NAME`, `ACCESS_SECRET`, `REFRESH_SECRET`
+- 환경변수 목록과 설명은 `.env.example` 참고 (dev 프로필 DB: `DANJITALK_DATABASE_HOST/PORT/NAME/USERNAME/PASSWORD`). 주요 환경변수: `GOOGLE_CLIENT_ID/SECRET`, `NAVER_CLIENT_ID/SECRET`, `KAKAO_CLIENT_ID`, `REDIRECT_URI`, `MAIL_USERNAME/PASSWORD`, `REDIS_HOST/PORT/PASSWORD`, `MONGODB_HOST` 또는 `MONGODB_URI`, `AWS_REGION/ACCESS_KEY/SECRET_ACCESS_KEY/BUCKET_NAME`, `ACCESS_SECRET`, `REFRESH_SECRET`
 - 비밀값은 코드/yml에 커밋하지 않고 환경변수로 주입한다.
 
 ```bash
