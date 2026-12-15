@@ -1,0 +1,3 @@
+#!/bin/sh
+# main 에서 로컬 merge 커밋을 만드는 것도 막는다. (병합은 GitHub PR로)
+exec "$(dirname "$0")/pre-commit"

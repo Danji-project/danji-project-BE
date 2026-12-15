@@ -1,0 +1,18 @@
+#!/bin/sh
+# main 브랜치에서 직접 커밋하는 것을 막는다.
+# 작업은 feature/fix/refactor/chore 브랜치에서 하고 PR로 병합할 것. (docs/git-convention.md)
+
+PROTECTED_BRANCHES="main"
+
+branch=$(git symbolic-ref --short HEAD 2>/dev/null) || exit 0   # detached HEAD 는 통과
+
+for protected in $PROTECTED_BRANCHES; do
+  if [ "$branch" = "$protected" ]; then
+    echo "[pre-commit] '$branch' 브랜치에서는 직접 커밋할 수 없습니다." >&2
+    echo "  새 브랜치를 만들어 작업하세요. 예) git switch -c feature/<기능명>" >&2
+    echo "  (이미 변경한 내용은 새 브랜치로 그대로 옮겨집니다.)" >&2
+    exit 1
+  fi
+done
+
+exit 0
