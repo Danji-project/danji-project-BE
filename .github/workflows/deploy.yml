@@ -93,7 +93,7 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             cd ~
-            ./deploy.sh
+            ./deploy.sh ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPOSITORY }}:${{ github.sha }}
 
       # 앞 단계가 실패해도, IP 를 추가했다면 반드시 제거
       - name: Remove Github Actions IP From Security Group
