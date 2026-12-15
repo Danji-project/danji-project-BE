@@ -161,10 +161,11 @@ EC2: 해당 SHA 이미지 pull → 기존 컨테이너 교체 → 8080 포트로
 
 ### 일반 배포
 
-1. 작업 브랜치에서 PR 생성 → 리뷰 → `main`에 merge
-   (`main`에는 직접 커밋할 수 없다. [hooks.md](hooks.md) 참고)
-2. merge(= `main` push) 시 자동으로 워크플로우 실행
-3. GitHub **Actions** 탭에서 `Build and Deploy` 진행 상황 확인
+1. 작업 브랜치 → `develop` PR로 개발 내용을 모은다. (빌드/테스트만 실행, 배포 안 됨)
+2. 배포할 시점에 **`develop` → `main` PR** 생성 → merge
+   (`main`, `develop`에는 직접 커밋할 수 없다. [git-convention.md](git-convention.md), [hooks.md](hooks.md) 참고)
+3. merge(= `main` push) 시 자동으로 워크플로우 실행 → 운영 배포
+4. GitHub **Actions** 탭에서 `Build and Deploy` 진행 상황 확인
 
 ### 수동 배포
 
@@ -201,7 +202,7 @@ curl -i http://localhost:8080/api/search/popular-keywords   # 인증 없이 호�
 
 이미지는 `:latest`와 `:<커밋 SHA>`로 함께 push되므로 Docker Hub에 버전별 이미지가 남는다.
 
-- 빠른 롤백: 문제 커밋을 `git revert` → PR → `main` merge → 자동 재배포
+- 빠른 롤백: 문제 커밋을 `git revert` → `develop` PR → `develop` → `main` merge → 자동 재배포
 - 특정 버전으로 즉시 되돌리기: 서버에서 해당 SHA 이미지로 컨테이너를 다시 실행
   ```bash
   ./deploy.sh <DOCKER_USERNAME>/<DOCKER_REPOSITORY>:<커밋 SHA>

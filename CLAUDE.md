@@ -26,7 +26,7 @@
 - 데이터 접근: Spring Data JPA + Querydsl 5 (조회), jOOQ 3.18 (스케줄러 벌크 쿼리)
 - 인증: jjwt 0.12.3
 - 파일: AWS S3 (SDK v2)
-- 배포: Docker (`eclipse-temurin:17` JRE) + GitHub Actions → Docker Hub → EC2 (`.github/workflows/deploy.yml`, `main` push 시 배포)
+- 배포: Docker (`eclipse-temurin:17` JRE) + GitHub Actions → Docker Hub → EC2 (`.github/workflows/deploy.yml`, `main` push 시 배포. 작업 브랜치는 `develop`으로 PR)
 - 참고: `spring-kafka` 의존성은 있으나 현재 사용하는 코드 없음
 
 ## 3. 패키지 구조
@@ -88,7 +88,7 @@ config/           Security, WebSocket, Redis, Querydsl, AWS, CORS(WebConfig), Sc
 
 ## 9. Hooks
 
-클론 후 `git config core.hooksPath .githooks`를 1회 실행한다. (`main` 직접 커밋 차단)
+클론 후 `git config core.hooksPath .githooks`를 1회 실행한다. (`main`/`develop` 직접 커밋 차단)
 훅을 추가/수정하거나 커밋이 훅에 막혔을 때 
 [docs/hooks.md](docs/hooks.md)를 읽고 따른다. 
 (Git hook 목록, 설정 방법, 우회/주의 사항)

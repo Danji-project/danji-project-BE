@@ -1,8 +1,8 @@
 #!/bin/sh
-# main 브랜치에서 직접 커밋하는 것을 막는다.
-# 작업은 feature/fix/refactor/chore 브랜치에서 하고 PR로 병합할 것. (docs/git-convention.md)
+# main / develop 브랜치에서 직접 커밋하는 것을 막는다.
+# 작업은 develop 에서 feature/fix/refactor/chore 브랜치를 만들어 하고 PR로 병합할 것. (docs/git-convention.md)
 
-PROTECTED_BRANCHES="main"
+PROTECTED_BRANCHES="main develop"
 
 branch=$(git symbolic-ref --short HEAD 2>/dev/null) || exit 0   # detached HEAD 는 통과
 
