@@ -2,8 +2,8 @@
 
 현재 배포 구성: **GitHub Actions → Docker Hub → AWS EC2**
 
-> 이 문서는 저장소에 있는 `.github/workflows/deploy.yml`, `Dockerfile`, `application*.yml` 기준으로 작성했다.
-> EC2 서버 안의 `deploy.sh`는 저장소에 없어 내용을 확인할 수 없으므로, 해당 부분은 **예시**로 표시했다.
+> 이 문서는 저장소에 있는 `.github/workflows/deploy.yml`, `Dockerfile`, `application*.yml`, `scripts/deploy.sh` 기준으로 작성했다.
+> EC2 서버의 `~/deploy.sh`는 `scripts/deploy.sh`와 같은 내용이어야 한다. 스크립트를 바꾸면 서버에도 복사할 것.
 
 ---
 
@@ -18,14 +18,14 @@ GitHub Actions (ubuntu-latest)
    2. JDK 17 설치
    3. ./gradlew build            ← 테스트 포함, 실패 시 배포 중단
    4. Docker 이미지 빌드 (Dockerfile)
-   5. Docker Hub에 push (<DOCKER_USERNAME>/<DOCKER_REPOSITORY>:latest)
+   5. Docker Hub에 push (<DOCKER_USERNAME>/<DOCKER_REPOSITORY>:latest, :<커밋 SHA>)
    6. AWS 인증 (OIDC, IAM Role)
    7. EC2 보안그룹에 Actions 러너 IP 임시 허용 (22번 포트)
-   8. EC2에 SSH 접속 → ./deploy.sh 실행
-   9. 보안그룹에서 러너 IP 제거 (실패해도 항상 실행)
+   8. EC2에 SSH 접속 → ./deploy.sh <이미지>:<커밋 SHA> 실행
+   9. 보안그룹에서 러너 IP 제거 (IP 추가에 성공했다면 실패해도 실행)
    │
    ▼
-EC2: 최신 이미지 pull → 기존 컨테이너 교체 → 8080 포트로 서비스
+EC2: 해당 SHA 이미지 pull → 기존 컨테이너 교체 → 8080 포트로 서비스
 ```
 
 ### 배포 트리거 (`deploy.yml`의 `on:`)
@@ -99,45 +99,34 @@ EC2: 최신 이미지 pull → 기존 컨테이너 교체 → 8080 포트로 서
    - `22`(SSH): 평소에는 **본인 IP만** 허용. 배포 시 Actions가 러너 IP를 잠깐 추가했다가 제거한다.
    - `80` / `443`: 리버스 프록시(Nginx 등)를 쓰는 경우 전체 허용
    - `8080`: 프록시 없이 직접 노출하는 경우에만 허용
+현재 서버: Ubuntu 26.04, 메모리 1GB(+ 스왑 2GB `/swapfile`), 디스크 6.7GB. MySQL/Redis/MongoDB는 서버에 두지 않고 Railway(Southeast Asia) 사용.
+
 2. **Docker 설치** 후 SSH 사용자가 `sudo` 없이 docker를 쓸 수 있도록 설정
    ```bash
+   sudo apt-get install -y docker.io && sudo systemctl enable --now docker
    sudo usermod -aG docker $USER   # 재접속 후 적용
    ```
+   메모리가 1GB라면 스왑을 추가한다.
+   ```bash
+   sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+   ```
 3. **외부 서비스 준비** — 앱이 기동하려면 아래가 모두 접근 가능해야 한다.
-   - MySQL (스키마 `danjitalk`), Redis(6379, 비밀번호 설정), MongoDB(27017)
-   - 같은 EC2에 Docker로 띄우는 경우 메모리가 부족하기 쉬우므로 인스턴스 크기에 주의 (8. 비용 참고)
-4. **환경변수 파일** 작성 — 예: `~/danjitalk.env`
+   - MySQL (스키마 `danjitalk` — jOOQ `schema-name`이 `danjitalk`로 고정), Redis(비밀번호 설정), MongoDB
+   - Railway를 쓰는 경우 `*.railway.internal` 주소는 외부에서 접속할 수 없다. **Public URL(TCP Proxy)** 의 호스트/포트를 사용한다.
+   - 앱 서버와 DB는 가까운 리전에 둔다. (리전이 멀면 쿼리마다 수백 ms 지연)
+4. **환경변수 파일** — `~/danjitalk.env`
    - 목록은 저장소의 [`.env.example`](../.env.example) 참고
    - 운영에서는 반드시 `SPRING_PROFILES_ACTIVE=dev` (→ `application-dev.yml`, 스케줄러 on)
    - 권한 제한: `chmod 600 ~/danjitalk.env`
-   - (`deploy.yml`에 GitHub Secrets → `/etc/environment`로 넣는 step이 주석으로 남아 있으나 현재는 사용하지 않는다. 서버에서 직접 관리한다.)
-5. **`deploy.sh` 작성** — SSH 사용자 홈 디렉터리에 위치 (`./deploy.sh`로 호출됨)
-
-   아래는 **예시**다. 실제 서버의 스크립트와 다를 수 있으니 서버에서 `cat ~/deploy.sh`로 확인 후 이 문서를 갱신할 것.
+   - 값은 `KEY=VALUE` 형식, 따옴표 없이 쓴다. (`docker --env-file`은 따옴표를 값의 일부로 읽는다)
+5. **`deploy.sh`** — 저장소의 [`scripts/deploy.sh`](../scripts/deploy.sh)를 SSH 사용자 홈 디렉터리에 복사
    ```bash
-   #!/bin/bash
-   set -e
-
-   IMAGE=<DOCKER_USERNAME>/<DOCKER_REPOSITORY>:latest
-   NAME=danjitalk
-
-   docker pull $IMAGE
-   docker stop $NAME 2>/dev/null || true
-   docker rm   $NAME 2>/dev/null || true
-
-   docker run -d \
-     --name $NAME \
-     --restart unless-stopped \
-     -p 8080:8080 \
-     --env-file ~/danjitalk.env \
-     -e TZ=Asia/Seoul \
-     $IMAGE
-
-   docker image prune -f   # 이전 이미지 정리 (디스크 확보)
+   scp -i <키 파일> scripts/deploy.sh ubuntu@<EC2_HOST>:~/deploy.sh
+   ssh -i <키 파일> ubuntu@<EC2_HOST> 'chmod 700 ~/deploy.sh'
    ```
-   ```bash
-   chmod +x ~/deploy.sh
-   ```
+   - 워크플로우가 `./deploy.sh <DOCKER_USERNAME>/<DOCKER_REPOSITORY>:<커밋 SHA>` 로 호출한다.
+   - JVM 메모리는 `JAVA_TOOL_OPTIONS`(`-Xmx512m`)로 제한하고, 컨테이너 로그는 20MB × 3개로 순환한다.
    - Docker Hub 저장소가 private이면 서버에서 `docker login`을 1회 해둬야 pull이 된다.
 
 ### 2-4. 외부 서비스 콘솔 설정
@@ -215,9 +204,9 @@ curl -i http://localhost:8080/api/search/popular-keywords   # 인증 없이 호�
 - 빠른 롤백: 문제 커밋을 `git revert` → PR → `main` merge → 자동 재배포
 - 특정 버전으로 즉시 되돌리기: 서버에서 해당 SHA 이미지로 컨테이너를 다시 실행
   ```bash
-  docker pull <DOCKER_USERNAME>/<DOCKER_REPOSITORY>:<커밋 SHA>
-  # deploy.sh의 IMAGE를 위 태그로 바꿔 실행하거나, docker run으로 직접 실행
+  ./deploy.sh <DOCKER_USERNAME>/<DOCKER_REPOSITORY>:<커밋 SHA>
   ```
+- `deploy.sh`는 3일(72시간) 넘게 쓰지 않은 이미지를 정리하므로, 오래된 버전은 Docker Hub에서 다시 pull 된다.
 
 ---
 
