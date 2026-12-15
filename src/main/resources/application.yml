@@ -79,11 +79,12 @@ spring:
   data:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
-      port: 6379
+      port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:test}
 
     mongodb:
-      uri: mongodb://${MONGODB_HOST:localhost:27017}/danjitalk?retryWrites=true&w=majority
+      # MONGODB_URI 가 있으면 그대로 사용 (계정/비밀번호가 필요한 외부 MongoDB), 없으면 MONGODB_HOST 로 조합
+      uri: ${MONGODB_URI:mongodb://${MONGODB_HOST:localhost:27017}/danjitalk?retryWrites=true&w=majority}
 
 aws:
   s3:
