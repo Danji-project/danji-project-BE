@@ -11,6 +11,7 @@ public enum FileType {
     FEED(FeedType.FEED),
     NOTICE(FeedType.NOTICE),
     APARTMENT(null),
+    FACILITY(null),
     MEMBER(null);
 
     private final FeedType feedType;

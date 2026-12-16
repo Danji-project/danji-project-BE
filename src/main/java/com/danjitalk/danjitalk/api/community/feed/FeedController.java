@@ -8,6 +8,7 @@ import com.danjitalk.danjitalk.domain.community.feed.dto.response.CreateFeedResp
 import com.danjitalk.danjitalk.domain.community.feed.dto.response.FeedDetailResponseDto;
 import com.danjitalk.danjitalk.domain.community.feed.dto.response.FeedListDto;
 import com.danjitalk.danjitalk.domain.community.feed.enums.FeedSortType;
+import com.danjitalk.danjitalk.domain.community.feed.enums.FeedType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -77,9 +78,21 @@ public class FeedController {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).body(ApiResponse.success(204, null, null));
     }
 
+    /**
+     * 피드 목록 조회 API (15개씩, 커서 기반)
+     * @param apartmentId 단지 ID
+     * @param cursorDate 이전 응답의 cursorDate (첫 페이지는 생략)
+     * @param sort 정렬 (ALL: 최신순, POPULAR: 인기순)
+     * @param feedType 게시글 구분 (FEED: 일반글, NOTICE: 공지사항, 생략 시 전체)
+     * */
     @GetMapping
-    public ResponseEntity<ApiResponse<FeedListDto>> getFeedList(@RequestParam Long apartmentId, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime cursorDate, @RequestParam(required = false, defaultValue = "ALL") FeedSortType sort) {
-        return ResponseEntity.ok(ApiResponse.success(200, null, feedService.getFeedList(apartmentId, cursorDate, sort)));
+    public ResponseEntity<ApiResponse<FeedListDto>> getFeedList(
+            @RequestParam Long apartmentId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime cursorDate,
+            @RequestParam(required = false, defaultValue = "ALL") FeedSortType sort,
+            @RequestParam(required = false) FeedType feedType
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(200, null, feedService.getFeedList(apartmentId, cursorDate, sort, feedType)));
     }
 
     /**

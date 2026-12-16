@@ -5,6 +5,7 @@ import com.danjitalk.danjitalk.domain.community.feed.dto.response.ProjectionFeed
 import com.danjitalk.danjitalk.domain.community.feed.dto.response.QProjectionFeedDto;
 import com.danjitalk.danjitalk.domain.community.feed.entity.Feed;
 import com.danjitalk.danjitalk.domain.community.feed.enums.FeedSortType;
+import com.danjitalk.danjitalk.domain.community.feed.enums.FeedType;
 import com.danjitalk.danjitalk.infrastructure.repository.community.feed.FeedCustomRepository;
 import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.dsl.BooleanExpression;
@@ -39,13 +40,14 @@ public class FeedCustomRepositoryImpl implements FeedCustomRepository {
     }
 
     @Override
-    public Optional<List<ProjectionFeedDto>> getProjectionFeedList(Long apartmentId, LocalDateTime cursorDate, FeedSortType sort) {
+    public Optional<List<ProjectionFeedDto>> getProjectionFeedList(Long apartmentId, LocalDateTime cursorDate, FeedSortType sort, FeedType feedType) {
 
         return Optional.ofNullable(queryFactory.select(
                 new QProjectionFeedDto(
                         feed.id.as("feedId"),
                         member.id.as("memberId"),
                         member.nickname.as("nickName"),
+                        feed.feedType.as("feedType"),
                         feed.title.as("title"),
                         feed.contents.as("contents"),
                         feed.createdAt.as("localDateTime"),
@@ -66,7 +68,8 @@ public class FeedCustomRepositoryImpl implements FeedCustomRepository {
                 .leftJoin(feed.member, member)
                 .where(
                         apartmentIdEq(apartmentId),
-                        cursorDateGt(cursorDate)
+                        cursorDateGt(cursorDate),
+                        feedTypeEq(feedType)
                 )
                 .orderBy(this.sortByParam(sort))
                 .limit(15)
@@ -91,6 +94,13 @@ public class FeedCustomRepositoryImpl implements FeedCustomRepository {
 
     private BooleanExpression cursorDateGt(LocalDateTime cursorDate) {
         return cursorDate != null ? feed.createdAt.loe(cursorDate) : null;
+    }
+
+    /**
+     * 게시글 구분 필터, null 이면 전체
+     * */
+    private BooleanExpression feedTypeEq(FeedType feedType) {
+        return feedType != null ? feed.feedType.eq(feedType) : null;
     }
 
     /**

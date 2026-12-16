@@ -102,6 +102,10 @@ jwt:
 scheduler:
   enabled: false
 
+# 서버 시작 시 관리자로 지정할 계정 (로그인 ID, 쉼표 구분). 첫 관리자 지정용
+admin:
+  login-ids: ${ADMIN_LOGIN_IDS:}
+
 # Swagger — UI: /swagger-ui.html, 문서: /v3/api-docs
 springdoc:
   api-docs:
