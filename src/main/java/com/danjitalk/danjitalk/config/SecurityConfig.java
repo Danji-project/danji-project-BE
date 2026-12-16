@@ -10,6 +10,7 @@ import com.danjitalk.danjitalk.common.security.*;
 import com.danjitalk.danjitalk.common.util.AccessTokenUtil;
 import com.danjitalk.danjitalk.common.util.JwtUtil;
 import com.danjitalk.danjitalk.common.util.RefreshTokenUtil;
+import com.danjitalk.danjitalk.domain.user.member.enums.Role;
 import com.danjitalk.danjitalk.infrastructure.repository.user.member.SystemUserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -84,6 +85,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/community/**").authenticated()
                 .requestMatchers(HttpMethod.PUT, "/api/community/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/oauth2/authorization/*").permitAll()
+                .requestMatchers("/api/admin/**").hasAuthority(Role.ADMIN.name()) // 관리자 API (서비스에서도 checkAdmin 으로 재확인)
                 .requestMatchers("/api/**").permitAll()
                 .anyRequest().denyAll()
             );

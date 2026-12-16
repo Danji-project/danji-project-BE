@@ -7,6 +7,7 @@
   - `CustomAuthorizationRequestResolver`로 요청 origin을 저장해 FE 환경별로 리다이렉트 분기.
 - 접근 규칙 (`SecurityConfig`):
   - `/api/community/**`의 POST/PUT/DELETE, `DELETE /api/member` → 인증 필요
+  - `/api/admin/**` → 관리자(`ADMIN` 권한)만. 서비스에서도 `SecurityContextHolderUtil.checkAdmin()`으로 한 번 더 확인
   - 그 외 `/api/**` → permitAll (서비스에서 필요 시 `SecurityContextHolderUtil`로 검사), 그 외 경로 denyAll
   - 회원가입, 메일 인증, 아이디 찾기 등은 `webSecurityCustomizer`로 필터 체인 자체를 제외
   - Swagger(`/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs/**`)도 `webSecurityCustomizer`에서 제외. 노출 여부는 `SWAGGER_ENABLED` 환경변수로 제어 (`SwaggerConfig`, `application.yml`의 `springdoc`)
