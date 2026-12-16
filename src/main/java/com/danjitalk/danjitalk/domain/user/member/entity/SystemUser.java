@@ -49,4 +49,8 @@ public class SystemUser extends BaseEntity {
     public void updatePassword(String password) {
         this.password = password;
     }
+
+    public void changeRole(Role role) {
+        this.role = role;
+    }
 }
