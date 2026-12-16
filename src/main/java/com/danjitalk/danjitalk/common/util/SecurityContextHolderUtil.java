@@ -4,6 +4,7 @@ import com.danjitalk.danjitalk.common.exception.AuthenticationException;
 import com.danjitalk.danjitalk.common.exception.ForbiddenException;
 import com.danjitalk.danjitalk.common.security.CustomMemberDetails;
 import com.danjitalk.danjitalk.domain.user.member.entity.SystemUser;
+import com.danjitalk.danjitalk.domain.user.member.enums.Role;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -29,6 +30,22 @@ public class SecurityContextHolderUtil {
                         .getMember()
                         .getId()
         ).orElseThrow(() -> new AuthenticationException(401, "로그인된 사용자가 아닙니다."));
+    }
+
+    /**
+     * 로그인한 사용자가 관리자인지 확인. 비로그인이면 401, 관리자가 아니면 403
+     */
+    public static void checkAdmin() {
+        if (getSystemUser().getRole() != Role.ADMIN) {
+            throw new ForbiddenException(403, "관리자만 사용할 수 있습니다.");
+        }
+    }
+
+    /**
+     * 로그인한 사용자가 관리자이면 true, 비로그인이거나 일반 사용자면 false
+     */
+    public static boolean isAdmin() {
+        return getSystemUserOptional().map(user -> user.getRole() == Role.ADMIN).orElse(false);
     }
 
     /**
