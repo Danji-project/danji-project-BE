@@ -34,7 +34,7 @@ spring:
 
           kakao:
             client-id: ${KAKAO_CLIENT_ID} # 발급 받은 Client ID
-#            client-secret: # 발급 받은 Client Secret
+            client-secret: ${KAKAO_CLIENT_SECRET:} # 카카오 콘솔에서 Client Secret 사용 시에만 설정 (비우면 전송 안 함)
             client-authentication-method: client_secret_post
             authorization-grant-type: authorization_code
             scope: # https://developers.kakao.com/docs/latest/ko/kakaologin/common#user-info
