@@ -9,6 +9,7 @@
 - 메일 인증: 인증코드 발송/검증 (Gmail SMTP + Redis, 유효시간 30분)
 - 아파트 단지: 단지 등록/상세 조회 (Redis 캐싱), 회원-단지 연결(MemberApartment)
 - 시설: 단지별 시설 목록/상세, 관리자 시설 등록/수정/삭제, 시설 예약(일자별 현황, 좌석/시간 선택, 취소)
+- 방문차량: 입주민의 방문 차량 사전 등록/목록/상세/삭제
 - 커뮤니티: 피드(게시글, S3 이미지 첨부, 커서 기반 페이징) / 댓글 / 좋아요(Reaction) / 조회수
 - 북마크: 피드, 아파트 단지
 - 검색: 단지 검색, 인기 검색어, 최근 검색어, 최근 본 단지
@@ -49,7 +50,7 @@ common/           exception, response(ApiResponse), security(JWT 필터 등), ut
 config/           Security, WebSocket, Redis, Querydsl, AWS, CORS(WebConfig), Scheduler
 ```
 
-도메인: `apartment`, `bookmark`, `chat`, `community/{feed,comment,reaction}`, `facility`, `mail`, `oauth`, `search`, `s3`, `user/{member,report}`
+도메인: `apartment`, `bookmark`, `chat`, `community/{feed,comment,reaction}`, `facility`, `mail`, `oauth`, `search`, `s3`, `user/{member,report}`, `visitor`
 
 관리자 전용 API 컨트롤러는 `api/admin/` 아래에 두고 경로는 `/api/admin/**`로 시작한다.
 

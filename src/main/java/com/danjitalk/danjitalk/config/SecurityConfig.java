@@ -88,6 +88,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/admin/**").hasAuthority(Role.ADMIN.name()) // 관리자 API (서비스에서도 checkAdmin 으로 재확인)
                 .requestMatchers(HttpMethod.POST, "/api/facilities/*/reservations").authenticated()
                 .requestMatchers("/api/facility-reservations/**").authenticated()
+                .requestMatchers("/api/visitor-cars/**").authenticated()
                 .requestMatchers("/api/**").permitAll()
                 .anyRequest().denyAll()
             );
