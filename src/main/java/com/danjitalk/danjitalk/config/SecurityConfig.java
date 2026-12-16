@@ -135,6 +135,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/member/reset-password")
                 .requestMatchers(HttpMethod.GET, "/social-login")  // TODO: social-login, favicon 삭제
                 .requestMatchers(HttpMethod.GET, "/favicon.ico")
+                .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**") // Swagger
                 .requestMatchers("/error");
         };
     }

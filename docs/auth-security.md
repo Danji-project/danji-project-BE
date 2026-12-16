@@ -9,5 +9,6 @@
   - `/api/community/**`의 POST/PUT/DELETE, `DELETE /api/member` → 인증 필요
   - 그 외 `/api/**` → permitAll (서비스에서 필요 시 `SecurityContextHolderUtil`로 검사), 그 외 경로 denyAll
   - 회원가입, 메일 인증, 아이디 찾기 등은 `webSecurityCustomizer`로 필터 체인 자체를 제외
+  - Swagger(`/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs/**`)도 `webSecurityCustomizer`에서 제외. 노출 여부는 `SWAGGER_ENABLED` 환경변수로 제어 (`SwaggerConfig`, `application.yml`의 `springdoc`)
   - **새 API를 추가할 때 인증 필요 여부를 `SecurityConfig`에 반영할 것**
 - CORS 허용 origin은 `WebConfig.addCorsMappings`에서 관리 (FE 로컬 5173/5174, Vercel 배포 주소들).
