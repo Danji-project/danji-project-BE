@@ -9,6 +9,10 @@
   - `/api/community/**`의 POST/PUT/DELETE, `DELETE /api/member` → 인증 필요
   - `POST /api/facilities/*/reservations`, `/api/facility-reservations/**`, `/api/visitor-cars/**` → 인증 필요
   - `/api/admin/**` → 관리자(`ADMIN` 권한)만. 서비스에서도 `SecurityContextHolderUtil.checkAdmin()`으로 한 번 더 확인
+- 관리자 지정
+  - 첫 관리자: 환경변수 `ADMIN_LOGIN_IDS`(로그인 ID, 쉼표 구분)에 적힌 계정을 서버 시작 시 `AdminBootstrapRunner`가 관리자로 올린다. (올리기만 하고 내리지 않음, 가입 후 재시작해야 적용)
+  - 이후: 관리자가 `PATCH /api/admin/members/{memberId}/role`로 지정/해제. 마지막 관리자는 해제 불가
+  - 권한은 요청마다 DB의 `SystemUser`에서 읽으므로 변경 즉시 적용된다 (재로그인 불필요)
   - 그 외 `/api/**` → permitAll (서비스에서 필요 시 `SecurityContextHolderUtil`로 검사), 그 외 경로 denyAll
   - 회원가입, 메일 인증, 아이디 찾기 등은 `webSecurityCustomizer`로 필터 체인 자체를 제외
   - Swagger(`/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs/**`)도 `webSecurityCustomizer`에서 제외. 노출 여부는 `SWAGGER_ENABLED` 환경변수로 제어 (`SwaggerConfig`, `application.yml`의 `springdoc`)
