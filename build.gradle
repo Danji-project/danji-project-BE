@@ -59,6 +59,11 @@ dependencies {
 
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 
+	// Swagger (springdoc-openapi) — /swagger-ui.html
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.6'
+	// 컨트롤러 Javadoc 을 Swagger 설명으로 사용
+	implementation 'com.github.therapi:therapi-runtime-javadoc:0.15.0'
+	annotationProcessor 'com.github.therapi:therapi-runtime-javadoc-scribe:0.15.0'
 
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.kafka:spring-kafka-test'
