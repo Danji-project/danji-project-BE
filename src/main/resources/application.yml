@@ -101,3 +101,14 @@ jwt:
 # 스케줄러 on / off
 scheduler:
   enabled: false
+
+# Swagger — UI: /swagger-ui.html, 문서: /v3/api-docs
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+    operations-sorter: alpha
+    tags-sorter: alpha
+    with-credentials: true   # 쿠키(access, refresh) 인증 전송
+  paths-to-match: /api/**
