@@ -9,4 +9,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface MemberApartmentRepository extends JpaRepository<MemberApartment, Long> {
     boolean existsByMemberAndApartment(Member member, Apartment apartment);
+
+    boolean existsByMemberIdAndApartmentId(Long memberId, Long apartmentId);
 }

@@ -1,6 +1,11 @@
 package com.danjitalk.danjitalk.application.facility;
 
 import com.danjitalk.danjitalk.common.exception.BadRequestException;
+import com.danjitalk.danjitalk.common.exception.ConflictException;
+import com.danjitalk.danjitalk.domain.facility.enums.ReservationStatus;
+import com.danjitalk.danjitalk.infrastructure.repository.facility.FacilityReservationRepository;
+import java.time.Clock;
+import java.time.LocalDate;
 import com.danjitalk.danjitalk.common.exception.DataNotFoundException;
 import com.danjitalk.danjitalk.common.util.SecurityContextHolderUtil;
 import com.danjitalk.danjitalk.domain.apartment.entity.Apartment;
@@ -30,7 +35,9 @@ public class FacilityService {
     private static final int MAX_FILE_COUNT = 10;
 
     private final FacilityRepository facilityRepository;
+    private final FacilityReservationRepository reservationRepository;
     private final ApartmentRepository apartmentRepository;
+    private final Clock clock;
     private final S3Service s3Service;
     private final S3ConfigProperties s3ConfigProperties;
 
@@ -162,17 +169,23 @@ public class FacilityService {
     }
 
     /**
-     * 시설 삭제 (관리자)
+     * 시설 삭제 (관리자). 오늘 이후 예약이 남아 있으면 삭제할 수 없고, 지난/취소된 예약 내역은 함께 삭제한다.
      */
     @Transactional
     public void deleteFacility(Long facilityId) {
         SecurityContextHolderUtil.checkAdmin();
 
         Facility facility = findFacility(facilityId);
+        if (reservationRepository.existsByFacilityIdAndStatusAndReservationDateGreaterThanEqual(
+            facilityId, ReservationStatus.RESERVED, LocalDate.now(clock))) {
+            throw new ConflictException("예정된 예약이 있는 시설은 삭제할 수 없습니다. 예약을 먼저 취소해 주세요.");
+        }
+
         if (facility.getFileUrl() != null) {
             s3Service.deleteS3Object(facility.getFileUrl());
         }
-        facilityRepository.delete(facility);
+        reservationRepository.deleteAllByFacilityId(facilityId);
+        facilityRepository.delete(facilityRepository.getReferenceById(facilityId));
     }
 
     private Facility findFacility(Long facilityId) {

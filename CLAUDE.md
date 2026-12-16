@@ -8,7 +8,7 @@
 - 회원: 이메일 회원가입/로그인(JWT), 소셜 로그인(Google / Naver / Kakao OAuth2), 아이디 찾기, 비밀번호 재설정, 마이페이지, 회원 탈퇴
 - 메일 인증: 인증코드 발송/검증 (Gmail SMTP + Redis, 유효시간 30분)
 - 아파트 단지: 단지 등록/상세 조회 (Redis 캐싱), 회원-단지 연결(MemberApartment)
-- 시설: 단지별 시설 목록/상세, 관리자 시설 등록/수정/삭제
+- 시설: 단지별 시설 목록/상세, 관리자 시설 등록/수정/삭제, 시설 예약(일자별 현황, 좌석/시간 선택, 취소)
 - 커뮤니티: 피드(게시글, S3 이미지 첨부, 커서 기반 페이징) / 댓글 / 좋아요(Reaction) / 조회수
 - 북마크: 피드, 아파트 단지
 - 검색: 단지 검색, 인기 검색어, 최근 검색어, 최근 본 단지
@@ -66,7 +66,7 @@ config/           Security, WebSocket, Redis, Querydsl, AWS, CORS(WebConfig), Sc
 
 ## 6. 주요 구현 패턴
 
-좋아요/조회수/북마크, jOOQ, 이벤트, 채팅(STOMP), 파일 업로드 관련 코드를 수정할 때 
+좋아요/조회수/북마크, jOOQ, 이벤트, 채팅(STOMP), 파일 업로드, 시설 예약 관련 코드를 수정할 때 
 [docs/implementation-patterns.md](docs/implementation-patterns.md)를 읽고 따른다. 
 (Redis 쓰기 버퍼 + 스케줄러 동기화, jOOQ 코드 생성, 트랜잭션 이벤트, STOMP 채팅 흐름, S3 업로드)
 
