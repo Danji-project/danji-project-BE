@@ -24,3 +24,8 @@
 
 ## 파일 업로드
 - `S3Service` 사용 (내부에서 `FileSignatureValidator`로 파일 시그니처 검증). 피드 생성/수정은 `multipart/form-data`(`@RequestPart("requestDto")`, `multipartFileList`).
+
+## 시설 예약
+- 같은 시설 예약 요청은 `FacilityRepository.findByIdForUpdate`(비관적 잠금, `SELECT ... FOR UPDATE`)로 시설 행을 잠근 뒤 겹침을 검사해 중복 예약을 막는다.
+- 예약 단위/운영 시간/최대 시간/좌석 검사는 `FacilityReservationService`에 모여 있다. 예약 가능 기간은 오늘부터 `MAX_DAYS_AHEAD`(30일).
+- 현재 시각은 `Clock` Bean(`ClockConfig`, Asia/Seoul)으로 얻는다. `LocalDateTime.now()`를 직접 쓰지 말고 `LocalDateTime.now(clock)`을 쓴다. 테스트는 `FixedClockConfig`로 시각을 고정한다.
