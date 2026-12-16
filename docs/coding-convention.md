@@ -21,6 +21,7 @@
 - 서비스에서 `SecurityContextHolderUtil` 사용.
   - 로그인 필수: `getMemberId()`, `getSystemUserId()`, `getSystemUser()` (미인증 시 401)
   - 비로그인 허용: `getMemberIdOptional()` 등 Optional 버전
+  - 관리자 전용: `checkAdmin()` (비로그인 401, 일반 사용자 403), 여부만 확인: `isAdmin()`
 
 ## 주석 / 언어
 - 주석과 예외 메시지는 한국어. 컨트롤러 메서드에는 Javadoc(`/** ... */`)으로 API 설명을 단다.

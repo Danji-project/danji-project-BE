@@ -11,6 +11,7 @@ import com.danjitalk.danjitalk.domain.community.feed.dto.request.UpdateFeedReque
 import com.danjitalk.danjitalk.domain.community.feed.dto.response.*;
 import com.danjitalk.danjitalk.domain.community.feed.entity.Feed;
 import com.danjitalk.danjitalk.domain.community.feed.enums.FeedSortType;
+import com.danjitalk.danjitalk.domain.community.feed.enums.FeedType;
 import com.danjitalk.danjitalk.domain.s3.dto.response.S3FileUrlResponseDto;
 import com.danjitalk.danjitalk.domain.s3.dto.response.S3ObjectResponseDto;
 import com.danjitalk.danjitalk.domain.s3.enums.FileType;
@@ -48,10 +49,11 @@ public class FeedService {
     /**
      * 피드 목록 조회
      * limit 15, cursorDate 필요
+     * @param feedType 게시글 구분 필터 (null 이면 전체)
      * */
-    public FeedListDto getFeedList(Long apartmentId, LocalDateTime cursorDate, FeedSortType sort) {
+    public FeedListDto getFeedList(Long apartmentId, LocalDateTime cursorDate, FeedSortType sort, FeedType feedType) {
 
-        List<ProjectionFeedDto> projectionFeedList = feedRepository.getProjectionFeedList(apartmentId, cursorDate, sort).orElse(Collections.emptyList());
+        List<ProjectionFeedDto> projectionFeedList = feedRepository.getProjectionFeedList(apartmentId, cursorDate, sort, feedType).orElse(Collections.emptyList());
 
         // 비어있을땐 빈 데이터 반환
         if(projectionFeedList.isEmpty()) {
@@ -72,6 +74,7 @@ public class FeedService {
                         projectionFeedDto.feedId(),
                         projectionFeedDto.memberId(),
                         projectionFeedDto.nickName(),
+                        projectionFeedDto.feedType(),
                         projectionFeedDto.title(),
                         projectionFeedDto.contents(),
                         projectionFeedDto.localDateTime(),
@@ -140,6 +143,11 @@ public class FeedService {
         // 제목, 피드타입이 없으면 Exception
         if(createFeedRequestDto.title() == null || createFeedRequestDto.feedType() == null) {
             throw new IllegalArgumentException("Title or FeedType cannot be null");
+        }
+
+        // 공지사항은 관리자만 작성 가능
+        if(createFeedRequestDto.feedType() == FeedType.NOTICE) {
+            SecurityContextHolderUtil.checkAdmin();
         }
 
         // 파일이 10개 이상이면 Exception
